@@ -2,6 +2,7 @@ package com.agrim.arthur
 
 import android.Manifest
 import android.app.Activity
+import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -173,6 +174,17 @@ class MainActivity : Activity() {
         status.setPadding(0, dp(2), 0, dp(16))
         root.addView(status)
 
+        val assistantBtn = pill("Set Arthur as default assistant", { requestAssistantRole() })
+        root.addView(assistantBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { bottomMargin = dp(10) })
+        val updateBtn = pill("Check for Arthur updates", {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agrim16/arthur/releases/latest")))
+            } catch (_: Exception) {
+                Toast.makeText(this, "Could not open GitHub Releases", Toast.LENGTH_SHORT).show()
+            }
+        })
+        root.addView(updateBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { bottomMargin = dp(18) })
+
         toggleBtn = pill("Start", { toggle() })
         root.addView(
             toggleBtn,
@@ -274,6 +286,23 @@ class MainActivity : Activity() {
             on -> "Listening for “Hey Arthur”"
             prefs.openRouterKey.isEmpty() -> "Stopped · add your OpenRouter key below"
             else -> "Stopped"
+        }
+    }
+
+    private fun requestAssistantRole() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
+                if (!roleManager.isRoleHeld(RoleManager.ROLE_ASSISTANT)) {
+                    startActivityForResult(roleManager.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT), 41)
+                } else {
+                    Toast.makeText(this, "Arthur is already your default assistant", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Toast.makeText(this, "This Android version does not offer the assistant role", Toast.LENGTH_LONG).show()
+            }
+        } else {
+            Toast.makeText(this, "Choose Arthur in Settings > Apps > Default apps > Digital assistant app", Toast.LENGTH_LONG).show()
         }
     }
 

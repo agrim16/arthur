@@ -1,0 +1,53 @@
+ARTHUR - TERMUX INSTALL / BUILD GUIDE
+=====================================
+
+1. Put arthur-new.zip in your phone's Download folder.
+2. Install Termux from F-Droid or the official Termux GitHub releases.
+3. Open Termux and run:
+
+   termux-setup-storage
+   pkg update -y && pkg upgrade -y
+   pkg install -y unzip git openjdk-17
+   cd ~/storage/downloads
+   mkdir -p ~/arthur && unzip -o arthur-new.zip -d ~/arthur
+   cd ~/arthur
+
+4. Build locally (if your Termux environment has a working Gradle/Android SDK setup):
+
+   gradle assembleDebug
+
+   The APK, if the build succeeds, will be at:
+   app/build/outputs/apk/debug/app-debug.apk
+
+5. Recommended build route: push this folder to GitHub and let the included GitHub
+   Actions workflow build the APK. In the repository, open Actions and wait for
+   the workflow to finish. Download the arthur-debug artifact or the APK in Releases.
+
+6. Open Arthur, paste your OpenRouter API key in Settings, and press Save.
+   The app always requests model "openrouter/free". This is a free-model router;
+   model availability and rate limits are controlled by OpenRouter providers.
+
+7. To select Arthur as the Android assistant, tap "Set Arthur as default assistant"
+   and approve Android's role prompt if it appears. Availability depends on Android.
+
+UPDATING
+========
+The "Check for Arthur updates" button opens the project's GitHub Releases page.
+Download the newest APK and install it. Android will ask you to confirm installation.
+A seamless in-app APK downloader is not included in this build.
+
+IMPORTANT SIGNING NOTE
+======================
+Android only installs an update over an existing app when both APKs have the same
+application ID and signing certificate. GitHub Actions debug builds may not have a
+stable signing key across independent builds. If Android says the app cannot be
+installed as an update, back up any needed app data before uninstalling the old
+build, or configure a persistent signing key for all future builds.
+
+WAKE WORD / HEADSET LIMITS
+==========================
+The existing Vosk "Hey Arthur" service and calling/WhatsApp features are retained.
+Android 14/15 restricts microphone foreground services started from the background;
+Samsung battery management can also stop long-running listening. Headset assistant
+button routing depends on the headset and Android/Samsung firmware. Setting Arthur
+as the assistant does not guarantee every headset button will invoke it.
