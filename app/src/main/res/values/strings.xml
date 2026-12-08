@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Arthur</string>
+    <string name="a11y_description">Lets Arthur tap the Send button in WhatsApp after it fills in a message you asked for by voice. It only watches WhatsApp.</string>
+</resources>
