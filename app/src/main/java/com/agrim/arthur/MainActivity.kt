@@ -169,14 +169,14 @@ class MainActivity : Activity() {
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(18), dp(28), dp(18), dp(28))
 
-        root.addView(text("Arthur", 34f, textMain, true))
+        root.addView(text("JARVIS", 34f, textMain, true))
         status = text("", 14f, textMuted)
         status.setPadding(0, dp(2), 0, dp(16))
         root.addView(status)
 
-        val assistantBtn = pill("Set Arthur as default assistant", { requestAssistantRole() })
+        val assistantBtn = pill("Set JARVIS as default assistant", { requestAssistantRole() })
         root.addView(assistantBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { bottomMargin = dp(10) })
-        val updateBtn = pill("Check for Arthur updates", {
+        val updateBtn = pill("Check for JARVIS updates", {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agrim16/arthur/releases/latest")))
             } catch (_: Exception) {
@@ -186,6 +186,15 @@ class MainActivity : Activity() {
         root.addView(updateBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { bottomMargin = dp(18) })
 
         toggleBtn = pill("Start", { toggle() })
+        val talkBtn = pill("Talk now", {
+            if (ArthurService.running) {
+                startService(Intent(this, ArthurService::class.java).setAction(ArthurService.ACTION_LISTEN))
+            } else {
+                Toast.makeText(this, "Start JARVIS first", Toast.LENGTH_SHORT).show()
+            }
+        })
+        root.addView(talkBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { bottomMargin = dp(10) })
+
         root.addView(
             toggleBtn,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54)).apply { bottomMargin = dp(18) }
@@ -193,7 +202,7 @@ class MainActivity : Activity() {
 
         // Permissions
         val pc = cardView("PERMISSIONS")
-        permRow(pc, "Microphone", "Hear “Hey Arthur” and your commands",
+        permRow(pc, "Microphone", "Hear “Hey Jarvis” and your commands",
             { has(Manifest.permission.RECORD_AUDIO) },
             { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1) })
         permRow(pc, "Contacts", "Find who you mean by “dad”",
@@ -202,7 +211,7 @@ class MainActivity : Activity() {
         permRow(pc, "Phone calls", "Place calls for you",
             { has(Manifest.permission.CALL_PHONE) },
             { requestPermissions(arrayOf(Manifest.permission.CALL_PHONE), 3) })
-        permRow(pc, "Notifications", "Shows that Arthur is listening",
+        permRow(pc, "Notifications", "Shows that JARVIS is listening",
             { Build.VERSION.SDK_INT < 33 || has(Manifest.permission.POST_NOTIFICATIONS) },
             { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4) })
         permRow(pc, "Display over other apps", "Lets Arthur open WhatsApp and calls from the background",
@@ -211,7 +220,7 @@ class MainActivity : Activity() {
         permRow(pc, "Unrestricted battery", "Stops Android from killing Arthur",
             { getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName) },
             { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) })
-        permRow(pc, "Accessibility (WhatsApp send)", "Turn on “Arthur” so it can press Send for you",
+        permRow(pc, "Accessibility (WhatsApp send)", "Turn on “JARVIS” so it can press Send for you",
             { accessibilityOn() },
             { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
         root.addView(pc)
@@ -283,7 +292,7 @@ class MainActivity : Activity() {
         val on = ArthurService.running
         toggleBtn.text = if (on) "Stop" else "Start"
         status.text = when {
-            on -> "Listening for “Hey Arthur”"
+            on -> "Listening for “Hey Jarvis”"
             prefs.openRouterKey.isEmpty() -> "Stopped · add your OpenRouter key below"
             else -> "Stopped"
         }
@@ -296,7 +305,7 @@ class MainActivity : Activity() {
                 if (!roleManager.isRoleHeld(RoleManager.ROLE_ASSISTANT)) {
                     startActivityForResult(roleManager.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT), 41)
                 } else {
-                    Toast.makeText(this, "Arthur is already your default assistant", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "JARVIS is already your default assistant", Toast.LENGTH_SHORT).show()
                 }
             } else {
                 Toast.makeText(this, "This Android version does not offer the assistant role", Toast.LENGTH_LONG).show()
