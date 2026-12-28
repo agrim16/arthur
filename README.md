@@ -1,23 +1,23 @@
-# Arthur
+# JARVIS for Android
 
-Arthur is an Android voice assistant using Vosk offline wake-word detection, Android speech recognition, OpenRouter, optional ElevenLabs voice, phone calls and WhatsApp actions.
+A local-first Android voice assistant for Samsung Galaxy A05 and other Android 8+ devices.
 
-## OpenRouter
+## Features
+- Offline wake-word detection ("Hey Jarvis") using Vosk.
+- Offline commands for arithmetic, date/time, and launching installed apps.
+- Android text-to-speech responses.
+- Optional OpenRouter integration using free-model routing. A user-provided key is required for cloud AI; no key is required for local commands.
+- Foreground microphone service with persistent notification and stop action.
+- Android assistant role integration.
 
-The app always sends requests to `openrouter/free`. Paste an OpenRouter API key in the app settings and save it. This router selects from available free models; availability, quotas and rate limits are controlled by OpenRouter and its providers.
+## Privacy and cost
+Local commands and wake-word detection run on-device. Android speech recognition for longer dictation may use the device's configured recognition provider and may require internet. Cloud AI is optional and requires an OpenRouter API key; free-model availability and quotas are not guaranteed. No paid model fallback is configured.
 
-## Android assistant role
+## Build
+Push to `main` or run GitHub Actions manually. The workflow builds a debug APK and uploads it as an artifact and GitHub Release.
 
-Tap **Set Arthur as default assistant** in the app and approve Android's role request if available. The manifest exposes the Android ASSIST entry point. Android/Samsung and headset manufacturers control which gestures and headset buttons invoke the selected assistant.
+## First run
+Install the APK, grant microphone and notification permissions, then tap Start listening. For persistent listening, keep the foreground notification active and exempt JARVIS from Samsung battery restrictions if desired. Android may restrict microphone startup after reboot; tap the notification to start again.
 
-## Updates
-
-The app's **Check for Arthur updates** button opens the GitHub Releases page. Download the latest APK and approve installation. This version does not silently install or download APKs inside the app. Android requires user confirmation, and updates must use the same signing certificate as the installed app. Configure a persistent signing key in CI before relying on seamless in-place updates.
-
-## Build with GitHub Actions
-
-Push to `main`. The included workflow downloads the Vosk model, builds a debug APK and publishes it as an artifact and GitHub release.
-
-## Termux
-
-See `TERMUX/START_HERE.txt` for the complete phone setup and extraction commands.
+## Limitations
+Always-on wake word is best-effort: Android/Samsung battery management, microphone privacy controls, and foreground-service rules can interrupt it. A device test is required before calling background listening production-ready.
