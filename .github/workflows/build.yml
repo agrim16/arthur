@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, jarvis-assistant]
   workflow_dispatch:
 
 permissions:
@@ -36,12 +36,12 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: arthur-debug
+          name: jarvis-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish release (easy download from phone)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Arthur build ${{ github.run_number }}
+          name: JARVIS build ${{ github.run_number }}
           files: app/build/outputs/apk/debug/app-debug.apk
