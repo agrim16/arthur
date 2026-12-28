@@ -165,120 +165,158 @@ class MainActivity : Activity() {
     // ---------- UI ----------
 
     private fun buildUi(): View {
+        val scroll = ScrollView(this)
+        scroll.setBackgroundColor(Color.parseColor("#070B14"))
+        scroll.isFillViewport = true
+
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
-        root.setPadding(dp(18), dp(28), dp(18), dp(28))
+        root.setPadding(dp(20), dp(26), dp(20), dp(32))
 
-        root.addView(text("JARVIS", 34f, textMain, true))
-        status = text("", 14f, textMuted)
-        status.setPadding(0, dp(2), 0, dp(16))
-        root.addView(status)
-
-        val assistantBtn = pill("Set JARVIS as default assistant", { requestAssistantRole() })
-        root.addView(assistantBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { bottomMargin = dp(10) })
-        val updateBtn = pill("Check for JARVIS updates", {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agrim16/arthur/releases/latest")))
-            } catch (_: Exception) {
-                Toast.makeText(this, "Could not open GitHub Releases", Toast.LENGTH_SHORT).show()
-            }
+        val top = LinearLayout(this)
+        top.orientation = LinearLayout.HORIZONTAL
+        top.gravity = Gravity.CENTER_VERTICAL
+        val brand = LinearLayout(this)
+        brand.orientation = LinearLayout.VERTICAL
+        brand.addView(text("J.A.R.V.I.S.", 27f, textMain, true))
+        val sub = text("PERSONAL AI SYSTEM  •  ANDROID", 10f, Color.parseColor("#5DCAE8"), true)
+        sub.letterSpacing = 0.12f
+        brand.addView(sub)
+        top.addView(brand, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val live = text("● LOCAL", 11f, Color.parseColor("#61E6B1"), true)
+        top.addView(live)
+        root.addView(top)
+        root.addView(text("Your assistant. Your device. Your control.", 13f, textMuted).apply {
+            setPadding(0, dp(8), 0, dp(18))
         })
-        root.addView(updateBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { bottomMargin = dp(18) })
 
-        toggleBtn = pill("Start", { toggle() })
-        val talkBtn = pill("Talk now", {
+        val hero = LinearLayout(this)
+        hero.orientation = LinearLayout.VERTICAL
+        hero.gravity = Gravity.CENTER
+        hero.background = rounded(Color.parseColor("#101A2B"), 26)
+        hero.setPadding(dp(18), dp(22), dp(18), dp(22))
+        val orb = TextView(this)
+        orb.text = "◉"
+        orb.gravity = Gravity.CENTER
+        orb.textSize = 68f
+        orb.setTextColor(Color.parseColor("#59D9F5"))
+        orb.background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.parseColor("#173B59"), Color.parseColor("#101A2B"))).apply {
+            shape = GradientDrawable.OVAL
+            setStroke(dp(2), Color.parseColor("#367FA8"))
+        }
+        hero.addView(orb, LinearLayout.LayoutParams(dp(142), dp(142)).apply { bottomMargin = dp(16) })
+        hero.addView(text("JARVIS CORE", 13f, Color.parseColor("#8ADCF3"), true))
+        status = text("Systems standing by", 14f, textMain)
+        status.gravity = Gravity.CENTER
+        status.setPadding(0, dp(7), 0, dp(2))
+        hero.addView(status)
+        hero.addView(text("Wake phrase:  “Hey Jarvis”", 12f, textMuted).apply {
+            setPadding(0, dp(5), 0, 0)
+        })
+        root.addView(hero, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = dp(16)
+        })
+
+        val controls = LinearLayout(this)
+        controls.orientation = LinearLayout.HORIZONTAL
+        toggleBtn = pill("START JARVIS", { toggle() })
+        controls.addView(toggleBtn, LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginEnd = dp(7) })
+        val talkBtn = pill("TALK NOW", {
             if (ArthurService.running) {
                 startService(Intent(this, ArthurService::class.java).setAction(ArthurService.ACTION_LISTEN))
             } else {
                 Toast.makeText(this, "Start JARVIS first", Toast.LENGTH_SHORT).show()
             }
         })
-        root.addView(talkBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply { bottomMargin = dp(10) })
+        talkBtn.background = rounded(Color.parseColor("#183B52"), 24)
+        talkBtn.setTextColor(Color.parseColor("#8ADCF3"))
+        controls.addView(talkBtn, LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginStart = dp(7) })
+        root.addView(controls, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = dp(12)
+        })
 
-        root.addView(
-            toggleBtn,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54)).apply { bottomMargin = dp(18) }
-        )
+        val assistantBtn = pill("Set as default assistant  →", { requestAssistantRole() })
+        assistantBtn.background = rounded(Color.parseColor("#182333"), 16)
+        assistantBtn.setTextColor(textMain)
+        root.addView(assistantBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply {
+            bottomMargin = dp(22)
+        })
 
-        // Permissions
-        val pc = cardView("PERMISSIONS")
-        permRow(pc, "Microphone", "Hear “Hey Jarvis” and your commands",
+        val pc = cardView("SYSTEM PERMISSIONS")
+        permRow(pc, "Microphone", "Required for Hey Jarvis and voice commands",
             { has(Manifest.permission.RECORD_AUDIO) },
             { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1) })
-        permRow(pc, "Contacts", "Find who you mean by “dad”",
+        permRow(pc, "Contacts", "Identify people when you ask to call or message",
             { has(Manifest.permission.READ_CONTACTS) },
             { requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), 2) })
-        permRow(pc, "Phone calls", "Place calls for you",
+        permRow(pc, "Phone calls", "Allow JARVIS to place calls",
             { has(Manifest.permission.CALL_PHONE) },
             { requestPermissions(arrayOf(Manifest.permission.CALL_PHONE), 3) })
-        permRow(pc, "Notifications", "Shows that JARVIS is listening",
+        permRow(pc, "Notifications", "Keep the background listening indicator visible",
             { Build.VERSION.SDK_INT < 33 || has(Manifest.permission.POST_NOTIFICATIONS) },
             { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4) })
-        permRow(pc, "Display over other apps", "Lets Arthur open WhatsApp and calls from the background",
+        permRow(pc, "Display over other apps", "Show the floating assistant interface",
             { Settings.canDrawOverlays(this) },
             { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) })
-        permRow(pc, "Unrestricted battery", "Stops Android from killing Arthur",
+        permRow(pc, "Unrestricted battery", "Help Android keep the assistant running",
             { getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName) },
             { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) })
-        permRow(pc, "Accessibility (WhatsApp send)", "Turn on “JARVIS” so it can press Send for you",
+        permRow(pc, "Accessibility", "Needed only for supported WhatsApp actions",
             { accessibilityOn() },
             { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
         root.addView(pc)
 
-        // Settings
-        val sc = cardView("SETTINGS")
-        sc.addView(label("OpenRouter API key  (paste your key here)"))
-        val orKey = input("sk-or-v1-…", prefs.openRouterKey, true)
+        val sc = cardView("AI & VOICE SETTINGS")
+        sc.addView(label("OpenRouter API key  ·  optional"))
+        val orKey = input("Paste your free-tier key", prefs.openRouterKey, true)
         sc.addView(orKey)
-        sc.addView(label("OpenRouter model"))
-        val model = input("meta-llama/llama-3.3-70b-instruct:free", prefs.model)
+        sc.addView(label("Model"))
+        val model = input("openrouter/free", prefs.model)
         sc.addView(model)
-        sc.addView(label("ElevenLabs API key  (optional, empty = phone voice)"))
-        val elKey = input("optional", prefs.elevenKey, true)
+        sc.addView(label("ElevenLabs API key  ·  optional"))
+        val elKey = input("Leave empty to use phone voice", prefs.elevenKey, true)
         sc.addView(elKey)
         sc.addView(label("ElevenLabs voice ID"))
-        val elVoice = input("voice id", prefs.elevenVoice)
+        val elVoice = input("Voice ID", prefs.elevenVoice)
         sc.addView(elVoice)
-        sc.addView(label("Default country code (for WhatsApp numbers)"))
+        sc.addView(label("Default country code"))
         val cc = input("91", prefs.countryCode)
         sc.addView(cc)
-        sc.addView(
-            pill("Save", {
-                prefs.openRouterKey = orKey.text.toString()
-                prefs.model = model.text.toString()
-                prefs.elevenKey = elKey.text.toString()
-                prefs.elevenVoice = elVoice.text.toString()
-                prefs.countryCode = cc.text.toString().filter { it.isDigit() }
-                Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show()
-            }),
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46))
-        )
+        sc.addView(pill("SAVE SETTINGS", {
+            prefs.openRouterKey = orKey.text.toString()
+            prefs.model = model.text.toString()
+            prefs.elevenKey = elKey.text.toString()
+            prefs.elevenVoice = elVoice.text.toString()
+            prefs.countryCode = cc.text.toString().filter { it.isDigit() }
+            Toast.makeText(this, "JARVIS settings saved", Toast.LENGTH_SHORT).show()
+        }), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)))
         root.addView(sc)
 
-        // Test box
-        val tc = cardView("TRY A COMMAND (TYPED)")
-        val cmd = input("message dad I'll be late", "")
+        val tc = cardView("COMMAND CONSOLE")
+        tc.addView(label("Test a command without speaking"))
+        val cmd = input("Example: what time is it?", "")
         tc.addView(cmd)
-        val out = text("", 14f, textMain)
+        val out = text("Response will appear here.", 13f, textMuted)
         out.setPadding(0, dp(10), 0, 0)
-        tc.addView(
-            pill("Run", {
-                val t = cmd.text.toString()
-                if (t.isNotBlank()) {
-                    out.text = "Thinking…"
-                    io.execute {
-                        val c = Brain.ask(prefs, t)
-                        runOnUiThread { out.text = Actions.run(this, c, prefs) }
-                    }
+        tc.addView(pill("RUN COMMAND", {
+            val t = cmd.text.toString()
+            if (t.isNotBlank()) {
+                out.text = "Processing…"
+                io.execute {
+                    val c = Brain.ask(prefs, t)
+                    runOnUiThread { out.text = Actions.run(this, c, prefs) }
                 }
-            }),
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46))
-        )
+            }
+        }), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)))
         tc.addView(out)
         root.addView(tc)
 
-        val scroll = ScrollView(this)
-        scroll.setBackgroundColor(bg)
+        val footer = text("JARVIS  •  BUILT FOR YOUR DEVICE", 10f, Color.parseColor("#536174"), true)
+        footer.gravity = Gravity.CENTER
+        footer.setPadding(0, dp(12), 0, 0)
+        root.addView(footer)
+
         scroll.addView(root)
         return scroll
     }
