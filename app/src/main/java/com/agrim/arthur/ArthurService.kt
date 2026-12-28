@@ -30,9 +30,10 @@ import java.util.concurrent.Executors
 class ArthurService : Service() {
 
     companion object {
-        const val CHANNEL = "arthur"
+        const val CHANNEL = "jarvis"
         const val NOTIF_ID = 1
         const val ACTION_STOP = "com.agrim.arthur.STOP"
+        const val ACTION_LISTEN = "com.agrim.arthur.LISTEN"
 
         @Volatile
         var running = false
@@ -41,7 +42,7 @@ class ArthurService : Service() {
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (nm.getNotificationChannel(CHANNEL) == null) {
                 nm.createNotificationChannel(
-                    NotificationChannel(CHANNEL, "Arthur", NotificationManager.IMPORTANCE_LOW)
+                    NotificationChannel(CHANNEL, "JARVIS", NotificationManager.IMPORTANCE_LOW)
                 )
             }
         }
@@ -82,6 +83,13 @@ class ArthurService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_LISTEN) {
+            if (model != null && !busy) {
+                busy = true
+                main.post { onWake() }
+            }
+            return START_STICKY
+        }
         if (intent?.action == ACTION_STOP) {
             ArthurOverlay.dismiss()
             stopSelf()
@@ -124,7 +132,7 @@ class ArthurService : Service() {
 
             wake = svc
             busy = false
-            setStatus("Listening for “Hey Arthur”")
+            setStatus("Listening for “Hey Jarvis”")
         } catch (e: Exception) {
             setStatus("Mic error: " + e.message)
         }
@@ -140,7 +148,7 @@ class ArthurService : Service() {
     }
 
     private fun check(hypothesis: String?) {
-        if (hypothesis != null && hypothesis.contains("arthur") && !busy) {
+        if (hypothesis != null && hypothesis.contains("jarvis") && !busy) {
             busy = true
             main.post { onWake() }
         }
@@ -165,7 +173,7 @@ class ArthurService : Service() {
 
     private fun showOverlay(heard: String, action: String, status: String) {
         if (!Settings.canDrawOverlays(this)) {
-            setStatus("Enable Display over other apps for Arthur's floating screen")
+            setStatus("Enable Display over other apps for JARVIS floating screen")
             return
         }
 
@@ -313,7 +321,7 @@ class ArthurService : Service() {
         ).build()
 
         return Notification.Builder(this, CHANNEL)
-            .setContentTitle("Arthur")
+            .setContentTitle("JARVIS")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentIntent(open)
